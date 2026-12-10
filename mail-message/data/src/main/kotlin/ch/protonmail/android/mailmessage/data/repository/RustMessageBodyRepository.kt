@@ -36,6 +36,8 @@ import arrow.core.right
 import ch.protonmail.android.mailmessage.domain.model.MessageBanner
 import ch.protonmail.android.mailmessage.domain.model.MimeType
 
+private val REMOTE_SRC_PATTERN = Regex("""src\s*=\s*[\"']https?://""", RegexOption.IGNORE_CASE)
+
 class RustMessageBodyRepository @Inject constructor(
     private val messageBodyDataSource: MessageBodyDataSource,
     private val displayStore: ch.protonmail.android.maildisplay.domain.repository.DisplayMailStore
@@ -49,7 +51,7 @@ class RustMessageBodyRepository @Inject constructor(
         displayStore.bodyContent(userId, messageId)?.let { content ->
             val banners = buildList {
                 if (content.isHtml && !transformations.showQuotedText) { /* keep default */ }
-                if (transformations.hideRemoteContent == true && content.body.contains(Regex("src=\s*["']https?://", RegexOption.IGNORE_CASE)))
+                if (transformations.hideRemoteContent == true && content.body.contains(REMOTE_SRC_PATTERN))
                     add(MessageBanner.RemoteContent)
                 if (content.isHtml && transformations.hideEmbeddedImages == true)
                     add(MessageBanner.EmbeddedImages)
