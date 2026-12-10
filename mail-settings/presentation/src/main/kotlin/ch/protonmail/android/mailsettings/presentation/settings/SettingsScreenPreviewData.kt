@@ -54,6 +54,7 @@ object SettingsScreenPreviewData {
         onAccountStorageClicked = {},
         onBackClick = {},
         onSignatureClicked = {},
+        onDisplaySettingsClick = {},
         onContentSearchSettingsClick = {},
         onConnectGmailClick = {},
         onPlusToUnlimitedUpsellClick = {},
