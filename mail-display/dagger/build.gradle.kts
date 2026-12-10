@@ -4,6 +4,8 @@
  * This file is part of Proton Mail and is licensed under GPL-3.0-or-later.
  */
 
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id("com.android.library")
     kotlin("android")
