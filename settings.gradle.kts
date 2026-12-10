@@ -184,6 +184,11 @@ include(":mail-settings:data")
 include(":mail-settings:domain")
 include(":mail-settings:presentation")
 
+include(":mail-display:dagger")
+include(":mail-display:data")
+include(":mail-display:domain")
+include(":mail-display:presentation")
+
 include(":mail-pin-lock:dagger")
 include(":mail-pin-lock:domain")
 include(":mail-pin-lock:data")

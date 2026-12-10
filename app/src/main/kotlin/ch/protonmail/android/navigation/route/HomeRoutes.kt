@@ -317,6 +317,9 @@ internal fun NavGraphBuilder.addSettings(navController: NavHostController, activ
                     onSpamFilterSettingsClicked = {
                         navController.navigate(Destination.Screen.SpamFilterSettings.route)
                     },
+                    onDisplaySettingsClick = {
+                        navController.navigate(Destination.Screen.DisplaySettings.route)
+                    },
                     onPrivacyAndSecuritySettingsClicked = {
                         navController.navigate(Destination.Screen.PrivacyAndSecuritySettings.route)
                     },

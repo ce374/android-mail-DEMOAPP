@@ -34,15 +34,35 @@ import uniffi.mail_uniffi.ImagePolicy
 import javax.inject.Inject
 
 class RustMessageBodyRepository @Inject constructor(
-    private val messageBodyDataSource: MessageBodyDataSource
+    private val messageBodyDataSource: MessageBodyDataSource,
+    private val displayStore: ch.protonmail.android.maildisplay.domain.repository.DisplayMailStore
 ) : MessageBodyRepository {
 
     override suspend fun getMessageBody(
         userId: UserId,
         messageId: MessageId,
         transformations: MessageBodyTransformations
-    ): Either<DataError, MessageBody> =
-        messageBodyDataSource.getMessageBody(userId, messageId.toLocalMessageId(), transformations)
+    ): Either<DataError, MessageBody> {
+        displayStore.bodyContent(userId, messageId)?.let { content ->
+            val banners = buildList {
+                if (content.isHtml && !transformations.showQuotedText) { /* keep default */ }
+                if (transformations.hideRemoteContent == true && content.body.contains(Regex("src=\s*["']https?://", RegexOption.IGNORE_CASE)))
+                    add(MessageBanner.RemoteContent)
+                if (content.isHtml && transformations.hideEmbeddedImages == true)
+                    add(MessageBanner.EmbeddedImages)
+            }
+            return MessageBody(
+                messageId = messageId,
+                body = content.body,
+                hasQuotedText = false,
+                banners = banners,
+                mimeType = if (content.isHtml) MimeType.Html else MimeType.PlainText,
+                transformations = transformations,
+                attachments = displayStore.attachmentMetadata(userId, messageId)
+            ).right()
+        }
+        return messageBodyDataSource.getMessageBody(userId, messageId.toLocalMessageId(), transformations)
+    }
 
     override suspend fun loadImage(
         userId: UserId,
@@ -50,6 +70,10 @@ class RustMessageBodyRepository @Inject constructor(
         url: String,
         shouldLoadImagesSafely: Boolean
     ): Either<AttachmentDataError, MessageBodyImage> {
+        val contentId = url.removePrefix("cid:").substringBefore("@")
+        displayStore.inlineImage(userId, messageId, contentId)?.let { (bytes, mime) ->
+            return MessageBodyImage(bytes, mime).right()
+        }
         val imagePolicy = if (shouldLoadImagesSafely) ImagePolicy.SAFE else ImagePolicy.UNSAFE
         return messageBodyDataSource.loadImage(userId, messageId.toLocalMessageId(), url, imagePolicy)
             .map { localAttachmentData ->

@@ -215,6 +215,7 @@ sealed class Destination(val route: String) {
         }
 
         object ThemeSettings : Destination("settings/theme")
+        object DisplaySettings : Destination("settings/display")
         object Notifications : Destination("settings/notifications")
 
         object CustomizeToolbar : Destination("settings/customizetoolbar")

@@ -60,7 +60,8 @@ import javax.inject.Inject
 class RustMessageRepositoryImpl @Inject constructor(
     private val rustMessageDataSource: RustMessageDataSource,
     private val undoRepository: UndoRepository,
-    private val messageCursorRepository: MessageCursorRepository
+    private val messageCursorRepository: MessageCursorRepository,
+    private val displayStore: ch.protonmail.android.maildisplay.domain.repository.DisplayMailStore
 ) : MessageRepository {
 
     override suspend fun updateIncludeFilter(filter: IncludeFilter) = rustMessageDataSource.updateIncludeFilter(filter)
@@ -90,6 +91,10 @@ class RustMessageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getMessages(userId: UserId, pageKey: PageKey): Either<PaginationError, List<Message>> {
+        if (displayStore.isActive(userId)) {
+            val demo = displayStore.messages(userId, (pageKey as? PageKey.DefaultPageKey)?.labelId)
+            if (demo.isNotEmpty()) return PaginationError.Offline.right().map { demo }
+        }
         return rustMessageDataSource.getMessages(userId, pageKey)
             .map { list -> list.map { it.toMessage() } }
     }
@@ -107,7 +112,8 @@ class RustMessageRepositoryImpl @Inject constructor(
             }
 
     override suspend fun getMessage(userId: UserId, messageId: MessageId): Either<DataError, Message> =
-        rustMessageDataSource.getMessage(userId, messageId.toLocalMessageId())
+        displayStore.findMessage(userId, messageId)?.right()
+            ?: rustMessageDataSource.getMessage(userId, messageId.toLocalMessageId())
             .map { it.toMessage() }
 
     override suspend fun observeMessage(userId: UserId, messageId: MessageId): Flow<Either<DataError, Message>> =
@@ -140,25 +146,45 @@ class RustMessageRepositoryImpl @Inject constructor(
         userId: UserId,
         messageIds: List<MessageId>,
         toLabel: LabelId
-    ): Either<DataError, Unit> = rustMessageDataSource.moveMessages(
-        userId,
-        messageIds.map { it.toLocalMessageId() },
-        toLabel.toLocalLabelId()
-    ).map {
-        undoRepository.setLastOperation(it)
+    ): Either<DataError, Unit> {
+        val demoIds = displayStore.move(userId, messageIds, toLabel)
+        val rest = messageIds.filter { it !in demoIds.toSet() && displayStore.findMessage(userId, it) == null }
+        if (rest.isEmpty()) return Unit.right()
+        return rustMessageDataSource.moveMessages(
+            userId,
+            rest.map { it.toLocalMessageId() },
+            toLabel.toLocalLabelId()
+        ).map {
+            undoRepository.setLastOperation(it)
+        }
     }
 
-    override suspend fun markUnread(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> =
-        rustMessageDataSource.markUnread(userId, messageIds.map { it.toLocalMessageId() })
+    override suspend fun markUnread(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> {
+        displayStore.markRead(userId, messageIds, true)
+        val rest = messageIds.filter { displayStore.findMessage(userId, it) == null }
+        if (rest.isEmpty()) return Unit.right()
+        return rustMessageDataSource.markUnread(userId, rest.map { it.toLocalMessageId() })
+    }
 
-    override suspend fun markRead(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> =
-        rustMessageDataSource.markRead(userId, messageIds.map { it.toLocalMessageId() })
+    override suspend fun markRead(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> {
+        displayStore.markRead(userId, messageIds, false)
+        val rest = messageIds.filter { displayStore.findMessage(userId, it) == null }
+        if (rest.isEmpty()) return Unit.right()
+        return rustMessageDataSource.markRead(userId, rest.map { it.toLocalMessageId() })
+    }
 
     override suspend fun starMessages(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> =
-        rustMessageDataSource.starMessages(userId, messageIds.map { it.toLocalMessageId() })
+        displayStore.markStarred(userId, messageIds, true)
+        val rest = messageIds.filter { displayStore.findMessage(userId, it) == null }
+        if (rest.isEmpty()) return Unit.right()
+        return rustMessageDataSource.starMessages(userId, rest.map { it.toLocalMessageId() })
 
-    override suspend fun unStarMessages(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> =
-        rustMessageDataSource.unStarMessages(userId, messageIds.map { it.toLocalMessageId() })
+    override suspend fun unStarMessages(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> {
+        displayStore.markStarred(userId, messageIds, false)
+        val rest = messageIds.filter { displayStore.findMessage(userId, it) == null }
+        if (rest.isEmpty()) return Unit.right()
+        return rustMessageDataSource.unStarMessages(userId, rest.map { it.toLocalMessageId() })
+    }
 
     override suspend fun labelAs(
         userId: UserId,
@@ -166,7 +192,7 @@ class RustMessageRepositoryImpl @Inject constructor(
         selectedLabels: List<LabelId>,
         partiallySelectedLabels: List<LabelId>,
         shouldArchive: Boolean
-    ): Either<DataError, Unit> = rustMessageDataSource.labelMessages(
+    ): Either<DataError, Unit> rustMessageDataSource.labelMessages(
         userId,
         messageIds.map { it.toLocalMessageId() },
         selectedLabels.map { it.toLocalLabelId() },
@@ -192,7 +218,12 @@ class RustMessageRepositoryImpl @Inject constructor(
         userId: UserId,
         messageIds: List<MessageId>,
         currentLabelId: LabelId
-    ): Either<DataError, Unit> = rustMessageDataSource.deleteMessages(userId, messageIds.map { it.toLocalMessageId() })
+    ): Either<DataError, Unit> {
+        val demoIds = displayStore.delete(userId, messageIds)
+        val rest = messageIds.filter { it !in demoIds.toSet() && displayStore.findMessage(userId, it) == null }
+        if (rest.isEmpty()) return Unit.right()
+        return rustMessageDataSource.deleteMessages(userId, rest.map { it.toLocalMessageId() })
+    }
 
     override suspend fun deleteAllMessagesInLocation(userId: UserId, labelId: LabelId): Either<DataError, Unit> =
         rustMessageDataSource.deleteAllMessagesInLocation(userId, labelId.toLocalLabelId())

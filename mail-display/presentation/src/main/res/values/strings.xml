@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mail_display_title">Display</string>
+    <string name="mail_display_import">Import ZIP</string>
+    <string name="mail_display_export">Export ZIP</string>
+    <string name="mail_display_status_idle">No mailbox package imported. Import a ZIP to display its emails.</string>
+    <string name="mail_display_import_success">Imported %1$d emails in %2$d conversations</string>
+    <string name="mail_display_export_success">Mailbox package exported</string>
+    <string name="mail_display_error_title">Operation failed</string>
+    <string name="mail_display_no_user">No active account. Sign in first.</string>
+    <string name="mail_display_invalid_package">Not a valid display mailbox package</string>
+    <string name="mail_display_io_error">Could not read or write the file</string>
+</resources>

@@ -58,7 +58,8 @@ import kotlin.time.Instant
 
 class DraftRepositoryImpl @Inject constructor(
     private val draftDataSource: RustDraftDataSource,
-    @IODispatcher private val ioDispatcher: CoroutineDispatcher
+    @IODispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val displayStore: ch.protonmail.android.maildisplay.domain.repository.DisplayMailStore
 ) : DraftRepository {
 
     override suspend fun getMessageId(): Either<DataError, MessageId> = draftDataSource.getMessageId()
@@ -101,7 +102,9 @@ class DraftRepositoryImpl @Inject constructor(
     override suspend fun changeSender(sender: SenderEmail): Either<ChangeSenderError, Unit> =
         draftDataSource.changeSender(sender)
 
-    override suspend fun send(): Either<SendDraftError, Unit> = draftDataSource.send()
+    override suspend fun send(): Either<SendDraftError, Unit> =
+        if (displayStore.isBlockingSends()) SendDraftError.PackageError.right()
+        else draftDataSource.send()
 
     override suspend fun scheduleSend(time: Instant): Either<SendDraftError, Unit> =
         draftDataSource.scheduleSend(time.epochSeconds)

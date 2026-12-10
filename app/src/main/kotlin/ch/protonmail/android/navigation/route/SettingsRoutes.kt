@@ -399,6 +399,15 @@ internal fun NavGraphBuilder.addNotificationsSettings(navController: NavHostCont
     }
 }
 
+internal fun NavGraphBuilder.addDisplaySettings(navController: NavHostController) {
+    composableWithTransitions(route = Destination.Screen.DisplaySettings.route) {
+        ch.protonmail.android.maildisplay.presentation.ui.DisplayScreen(
+            modifier = Modifier,
+            onBackClick = { navController.navigateBack() }
+        )
+    }
+}
+
 internal fun NavGraphBuilder.addCustomizeToolbarSettings(navController: NavHostController) {
     composableWithTransitions(route = Screen.CustomizeToolbar.route) {
         CustomizeToolbarScreen(

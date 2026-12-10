@@ -46,6 +46,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":mail-display:domain"))
     compileOnly(libs.proton.rust.core)
 
     implementation(libs.bundles.module.data)

@@ -56,7 +56,8 @@ import javax.inject.Inject
 class RustConversationRepositoryImpl @Inject constructor(
     private val rustConversationDataSource: RustConversationDataSource,
     private val undoRepository: UndoRepository,
-    private val conversationCursorRepository: ConversationCursorRepository
+    private val conversationCursorRepository: ConversationCursorRepository,
+    private val displayStore: ch.protonmail.android.maildisplay.domain.repository.DisplayMailStore
 ) : ConversationRepository {
 
     override suspend fun updateIncludeFilter(filter: IncludeFilter) =
@@ -77,6 +78,10 @@ class RustConversationRepositoryImpl @Inject constructor(
         pageKey: PageKey.DefaultPageKey
     ): Either<PaginationError, List<Conversation>> {
         Timber.d("rust-conversation-repo: getConversations, pageKey: $pageKey")
+        if (displayStore.isActive(userId)) {
+            val demo = displayStore.conversations(userId, pageKey.labelId)
+            if (demo.isNotEmpty()) return PaginationError.Offline.right().map { demo }
+        }
         return rustConversationDataSource.getConversations(userId, pageKey)
             .map { localConversations ->
                 localConversations.map {
@@ -91,14 +96,18 @@ class RustConversationRepositoryImpl @Inject constructor(
         labelId: LabelId,
         entryPoint: ConversationDetailEntryPoint,
         showAllMessages: Boolean
-    ): Flow<Either<ConversationError, Conversation>> = rustConversationDataSource.observeConversationWithMessages(
-        userId,
-        id.toLocalConversationId(),
-        labelId.toLocalLabelId(),
-        entryPoint,
-        showAllMessages
-    ).map { either ->
-        either.map { it.conversation.toConversation() }
+    ): Flow<Either<ConversationError, Conversation>> = flow {
+        displayStore.findConversationWithMessages(userId, id, labelId)?.let {
+            emit(Either.Right(it.conversation))
+            return@flow
+        }
+        rustConversationDataSource.observeConversationWithMessages(
+            userId,
+            id.toLocalConversationId(),
+            labelId.toLocalLabelId(),
+            entryPoint,
+            showAllMessages
+        ).collect { either -> emit(either.map { it.conversation.toConversation() }) }
     }
 
     override suspend fun observeConversationMessages(
@@ -107,7 +116,11 @@ class RustConversationRepositoryImpl @Inject constructor(
         labelId: LabelId,
         entryPoint: ConversationDetailEntryPoint,
         showAllMessages: Boolean
-    ): Flow<Either<ConversationError, ConversationMessages>> =
+    ): Flow<Either<ConversationError, ConversationMessages>> = flow {
+        displayStore.findConversationWithMessages(userId, conversationId, labelId)?.let {
+            emit(Either.Right(it.messages))
+            return@flow
+        }
         rustConversationDataSource.observeConversationWithMessages(
             userId,
             conversationId.toLocalConversationId(),

@@ -218,6 +218,12 @@ fun MainSettingsScreen(
 
                     SettingsItemDivider()
                     ProtonMainSettingsItem(
+                        name = stringResource(id = string.mail_settings_display),
+                        iconRes = R.drawable.ic_proton_arrow_out_over_square,
+                        onClick = actions.onDisplaySettingsClick
+                    )
+                    SettingsItemDivider()
+                    ProtonMainSettingsItem(
                         name = stringResource(id = string.mail_settings_app),
                         iconRes = R.drawable.ic_proton_mobile,
                         onClick = actions.onAppSettingsClick
@@ -362,6 +368,7 @@ object MainSettingsScreen {
         val onPasswordManagementClicked: (UserId?) -> Unit,
         val onAccountStorageClicked: () -> Unit,
         val onSignatureClicked: () -> Unit,
+        val onDisplaySettingsClick: () -> Unit,
         val onContentSearchSettingsClick: () -> Unit,
         val onConnectGmailClick: () -> Unit,
         val onPlusToUnlimitedUpsellClick: () -> Unit,

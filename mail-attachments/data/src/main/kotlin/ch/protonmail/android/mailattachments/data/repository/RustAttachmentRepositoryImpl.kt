@@ -32,13 +32,34 @@ import javax.inject.Inject
 
 class AttachmentRepositoryImpl @Inject constructor(
     private val rustAttachmentDataSource: RustAttachmentDataSource,
-    private val decryptedAttachmentMapper: DecryptedAttachmentMapper
+    private val decryptedAttachmentMapper: DecryptedAttachmentMapper,
+    private val displayStore: ch.protonmail.android.maildisplay.domain.repository.DisplayMailStore,
+    @ApplicationContext private val context: android.content.Context
 ) : AttachmentRepository {
 
     override suspend fun getAttachment(
         userId: UserId,
         attachmentId: AttachmentId
     ): Either<DataError, DecryptedAttachment> {
+        displayStore.attachmentBytes(userId, attachmentId)?.let { file ->
+            val dir = java.io.File(context.cacheDir, "display-attachments").apply { mkdirs() }
+            val out = java.io.File(dir, file.filename)
+            out.writeBytes(file.bytes)
+            return DecryptedAttachment(
+                fileName = file.filename,
+                metadata = ch.protonmail.android.mailattachments.domain.model.AttachmentMetadata(
+                    attachmentId = attachmentId,
+                    mimeType = ch.protonmail.android.mailattachments.domain.model.AttachmentMimeType(
+                        file.mimeType, ch.protonmail.android.mailattachments.domain.model.MimeTypeCategory.Default
+                    ),
+                    disposition = ch.protonmail.android.mailattachments.domain.model.AttachmentDisposition.Attachment,
+                    name = file.filename,
+                    size = file.bytes.size.toLong(),
+                    includeInPreview = true
+                ),
+                fileUri = android.net.Uri.fromFile(out)
+            ).right()
+        }
         return rustAttachmentDataSource
             .getAttachment(userId, attachmentId.toLocalAttachmentId())
             .flatMap { decryptedAttachmentMapper.toDomainModel(it) }

@@ -47,6 +47,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":mail-display:domain"))
     kapt(libs.bundles.app.annotationProcessors)
     compileOnly(libs.proton.rust.core)
 

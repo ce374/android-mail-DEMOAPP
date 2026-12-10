@@ -155,6 +155,7 @@ import ch.protonmail.android.navigation.route.addMailbox
 import ch.protonmail.android.navigation.route.addMobileSignatureSettings
 import ch.protonmail.android.navigation.route.addMonthlyToYearlyUpsellSheet
 import ch.protonmail.android.navigation.route.addNotificationsSettings
+import ch.protonmail.android.navigation.route.addDisplaySettings
 import ch.protonmail.android.navigation.route.addPinDialog
 import ch.protonmail.android.navigation.route.addPrivacySettings
 import ch.protonmail.android.navigation.route.addRawMessageData
@@ -1037,6 +1038,7 @@ fun Home(
                         addThemeSettings(navController)
                         addAutoLockIntervalSettings(navController)
                         addNotificationsSettings(navController)
+                        addDisplaySettings(navController)
                         addCustomizeToolbarSettings(navController)
                         addExportLogsSettings(navController)
                         addFeatureFlagsOverrides(navController)

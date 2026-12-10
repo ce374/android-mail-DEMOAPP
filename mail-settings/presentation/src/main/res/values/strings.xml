@@ -164,4 +164,5 @@
 
     <!-- Error messages -->
     <string name="mail_settings_generic_error_message">An error occurred. Try again.</string>
+    <string name="mail_settings_display">Display</string>
 </resources>
