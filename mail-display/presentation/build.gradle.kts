@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 /*
  * Copyright (c) 2026 Proton Technologies AG
  *

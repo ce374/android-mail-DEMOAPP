@@ -129,14 +129,15 @@ object DisplayPackageCodec {
         for ((path, bytes) in emailFiles) {
             try {
                 val e = json.decodeFromString(EmailJson.serializer(), bytes.decodeUTF8())
-                val bodyHtml: String = when {
-                    e.body?.contentFile != null -> files[e.body.contentFile]?.decodeUTF8() ?: run {
-                        issues.add("$path: body.contentFile ${e.body.contentFile} missing from ZIP"); continue
+                val bodyJson = e.body
+                val bodyHtml: String = if (bodyJson != null && bodyJson.contentFile != null) {
+                    files[bodyJson.contentFile]?.decodeUTF8() ?: run {
+                        issues.add("$path: body.contentFile ${bodyJson.contentFile} missing from ZIP"); continue
                     }
-                    e.body?.html != null -> e.body.html
-                    else -> ""
+                } else {
+                    bodyJson?.html ?: ""
                 }
-                val isHtml = (e.body?.mimeType ?: "text/html").contains("html", ignoreCase = true)
+                val isHtml = (bodyJson?.mimeType ?: "text/html").contains("html", ignoreCase = true)
                 val sender = e.sender ?: StringJson.parse("display@local")
                 val senderP = DisplayParticipant(
                     name = sender.parsedName.ifBlank { sender.parsedAddress },

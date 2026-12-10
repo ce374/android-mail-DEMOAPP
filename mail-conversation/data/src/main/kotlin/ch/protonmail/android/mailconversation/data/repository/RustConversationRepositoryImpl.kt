@@ -131,62 +131,7 @@ class RustConversationRepositoryImpl @Inject constructor(
             showAllMessages
         ).map { either ->
             either.flatMap { it.messages.toConversationMessagesWithMessageToOpen() }
-        } // close flow
-        }
-
-    override suspend fun observeConversationWithMessages(
-        userId: UserId,
-        conversationId: ConversationId,
-        labelId: LabelId,
-        entryPoint: ConversationDetailEntryPoint,
-        showAllMessages: Boolean
-    ): Flow<Either<ConversationError, ConversationWithMessages>> =
-        rustConversationDataSource.observeConversationWithMessages(
-            userId,
-            conversationId.toLocalConversationId(),
-            labelId.toLocalLabelId(),
-            entryPoint,
-            showAllMessages
-        ).map { either ->
-            either.flatMap { localConversationWithMessages ->
-                localConversationWithMessages.messages.toConversationMessagesWithMessageToOpen()
-                    .map { conversationMessages ->
-                        ConversationWithMessages(
-                            conversation = localConversationWithMessages.conversation.toConversation(),
-                            messages = conversationMessages
-                        )
-                    }
-            }
-        }
-
-    override suspend fun getConversationCursor(
-        anchorItemId: CursorId,
-        userId: UserId,
-        labelId: LabelId,
-        categoryLabelId: CategoryLabelId?
-    ): Either<ConversationCursorError, ConversationCursor> = conversationCursorRepository.getCursor(
-        anchorItemId,
-        userId,
-        labelId,
-        categoryLabelId
-    )
-
-    override suspend fun move(
-        userId: UserId,
-        conversationIds: List<ConversationId>,
-        toLabelId: LabelId
-    ): Either<DataError, List<Conversation>> {
-        rustConversationDataSource.moveConversations(
-            userId,
-            conversationIds.map {
-                it.toLocalConversationId()
-            },
-            toLabelId.toLocalLabelId()
-        ).map {
-            undoRepository.setLastOperation(it)
-        }
-
-        return emptyList<Conversation>().right()
+        }.collect { emit(it) }
     }
 
     override suspend fun markUnread(
