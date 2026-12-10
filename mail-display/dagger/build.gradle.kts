@@ -36,15 +36,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":mail-display:data"))
-    implementation(project(":mail-display:domain"))
-    implementation(project(":mail-display:presentation"))
-    implementation(project(":mail-common:domain"))
-
-    implementation(project(":mail-message:data"))
-    implementation(project(":mail-conversation:data"))
-    implementation(project(":mail-attachments:data"))
-
     kapt(libs.bundles.app.annotationProcessors)
     implementation(libs.dagger.hilt.android)
+
+    implementation(project(":mail-display:data"))
+    implementation(project(":mail-display:domain"))
 }

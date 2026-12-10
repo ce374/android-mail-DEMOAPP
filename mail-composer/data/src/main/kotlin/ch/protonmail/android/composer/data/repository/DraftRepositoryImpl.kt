@@ -104,7 +104,7 @@ class DraftRepositoryImpl @Inject constructor(
         draftDataSource.changeSender(sender)
 
     override suspend fun send(): Either<SendDraftError, Unit> {
-        if (displayStore.isBlockingSends()) return Either.Right(SendDraftError.PackageError)
+        if (displayStore.isBlockingSends()) return Either.Left(SendDraftError.PackageError)
         return draftDataSource.send()
     }
 
