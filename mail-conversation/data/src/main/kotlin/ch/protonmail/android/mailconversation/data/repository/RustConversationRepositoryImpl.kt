@@ -27,6 +27,7 @@ import ch.protonmail.android.mailcommon.domain.model.ConversationId
 import ch.protonmail.android.mailcommon.domain.model.CursorId
 import ch.protonmail.android.mailcommon.domain.model.DataError
 import ch.protonmail.android.mailcommon.domain.repository.ConversationCursor
+import ch.protonmail.android.mailcommon.domain.repository.SingleItemConversationCursor
 import ch.protonmail.android.mailcommon.domain.repository.UndoRepository
 import ch.protonmail.android.mailconversation.data.local.RustConversationDataSource
 import ch.protonmail.android.mailconversation.data.mapper.toConversation
@@ -185,7 +186,7 @@ class RustConversationRepositoryImpl @Inject constructor(
         labelId: LabelId,
         categoryLabelId: CategoryLabelId?
     ): Either<ConversationCursorError, ConversationCursor> =
-        SingleItemConversationCursor(anchorItemId).right() as Either<ConversationCursorError, ConversationCursor>
+        Either.Right(SingleItemConversationCursor(anchorItemId))
 
     override suspend fun move(
         userId: UserId,
