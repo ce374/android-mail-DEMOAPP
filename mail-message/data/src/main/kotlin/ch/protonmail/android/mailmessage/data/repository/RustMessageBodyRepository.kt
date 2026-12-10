@@ -32,6 +32,9 @@ import ch.protonmail.android.mailmessage.domain.repository.MessageBodyRepository
 import me.proton.core.domain.entity.UserId
 import uniffi.mail_uniffi.ImagePolicy
 import javax.inject.Inject
+import arrow.core.right
+import ch.protonmail.android.mailmessage.domain.model.MessageBanner
+import ch.protonmail.android.mailmessage.domain.model.MimeType
 
 class RustMessageBodyRepository @Inject constructor(
     private val messageBodyDataSource: MessageBodyDataSource,

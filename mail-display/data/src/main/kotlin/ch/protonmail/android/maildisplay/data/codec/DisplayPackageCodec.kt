@@ -77,26 +77,25 @@ data class EmailJson(
 /** Addresses can be either a plain string or {"name":..., "address":...}; normalize both. */
 @Serializable(with = StringJson.Companion::class)
 data class StringJson(val raw: String, val name: String = "", val address: String = "") {
-    companion object : kotlinx.serialization.KSerializer<StringJson> by run {
-        val delegate = kotlinx.serialization.builtins.String.serializer()
-        object : kotlinx.serialization.KSerializer<StringJson> {
-            override val descriptor = delegate.descriptor
-            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder) = parse(delegate.deserialize(decoder))
-            override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: StringJson) =
-                delegate.serialize(encoder, value.raw)
-        }
-    }
 
-    val parsedName get() = name
-    val parsedAddress get() = address
+    val parsedName: String get() = name
+    val parsedAddress: String get() = address
 
-    companion object {
+    companion object : kotlinx.serialization.KSerializer<StringJson> {
+        private val delegate = kotlinx.serialization.builtins.String.serializer()
         private val pattern = Regex("""^(.*?)\s*<([^>]*)>\s*$""")
+
         fun parse(raw: String): StringJson {
             val m = pattern.find(raw.trim())
             return if (m != null) StringJson(raw, m.groupValues[1].trim(), m.groupValues[2].trim())
             else StringJson(raw, "", raw.trim())
         }
+
+        override val descriptor = delegate.descriptor
+        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder) =
+            parse(delegate.deserialize(decoder))
+        override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: StringJson) =
+            delegate.serialize(encoder, value.raw)
     }
 }
 

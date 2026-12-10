@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -18,8 +19,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.protonmail.android.design.compose.component.ProtonMainSettingsItem
 import ch.protonmail.android.design.compose.component.ProtonSettingsTopBar
+import androidx.compose.material3.Scaffold
 import ch.protonmail.android.design.compose.theme.ProtonInvertedTheme
-import ch.protonmail.android.mailcommon.presentation.ui.label.Text
+import androidx.compose.material3.Text
 import ch.protonmail.android.maildisplay.presentation.R
 import ch.protonmail.android.maildisplay.presentation.viewmodel.DisplayViewModel
 
@@ -66,7 +68,7 @@ fun DisplayScreen(
                 state.message?.let { msg ->
                     Text(
                         text = msg,
-                        modifier = Modifier.fillMaxWidth().padding(ch.protonmail.android.design.compose.theme.ProtonDimens.ExtraSmallSpacing)
+                        modifier = Modifier.fillMaxWidth().padding(16.dp)
                     )
                 }
             }

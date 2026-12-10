@@ -4,6 +4,7 @@
 
 plugins {
     id("com.android.library")
+    alias(libs.plugins.kotlin.serialization)
     kotlin("android")
     id("app-config-plugin")
 }
@@ -34,6 +35,13 @@ dependencies {
     implementation(libs.kotlin.serialization.json)
 
     implementation(project(":mail-display:domain"))
+    implementation(project(":mail-attachments:domain"))
+    implementation(project(":mail-conversation:domain"))
+    implementation(project(":mail-label:domain"))
+    implementation(project(":mail-snooze:domain"))
+    implementation(project(":mail-message:domain"))
+    implementation(libs.proton.core.user.domain)
     implementation(project(":mail-common:domain"))
     implementation(project(":mail-common:data"))
+    implementation(project(":mail-session:domain"))
 }

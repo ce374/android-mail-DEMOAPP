@@ -55,6 +55,7 @@ import me.proton.core.domain.entity.UserId
 import uniffi.mail_uniffi.DraftAddressValidationError
 import javax.inject.Inject
 import kotlin.time.Instant
+import arrow.core.right
 
 class DraftRepositoryImpl @Inject constructor(
     private val draftDataSource: RustDraftDataSource,

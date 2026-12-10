@@ -29,6 +29,8 @@ import ch.protonmail.android.mailattachments.domain.repository.AttachmentReposit
 import ch.protonmail.android.mailcommon.domain.model.DataError
 import me.proton.core.domain.entity.UserId
 import javax.inject.Inject
+import arrow.core.right
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 class AttachmentRepositoryImpl @Inject constructor(
     private val rustAttachmentDataSource: RustAttachmentDataSource,

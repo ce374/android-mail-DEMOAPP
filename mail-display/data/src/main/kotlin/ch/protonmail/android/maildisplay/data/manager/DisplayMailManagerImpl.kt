@@ -17,9 +17,10 @@ import ch.protonmail.android.maildisplay.domain.model.DisplayError
 import ch.protonmail.android.maildisplay.domain.model.DisplaySummary
 import ch.protonmail.android.maildisplay.domain.repository.DisplayMailManager
 import ch.protonmail.android.maildisplay.domain.repository.DisplayMailStore
-import ch.protonmail.android.mailsession.domain.usecase.GetPrimaryUserId
+import ch.protonmail.android.mailsession.domain.usecase.ObservePrimaryUserId
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,12 +28,12 @@ import javax.inject.Singleton
 @Singleton
 class DisplayMailManagerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val getPrimaryUserId: GetPrimaryUserId,
+    private val observePrimaryUserId: ObservePrimaryUserId,
     private val store: InMemoryDisplayMailStore
 ) : DisplayMailManager {
 
     override suspend fun importPackage(uri: Uri): Either<DisplayError, DisplaySummary> = withContext(Dispatchers.IO) {
-        val userId = getPrimaryUserId() ?: return@withContext Either.Left(DisplayError.NoActiveUser)
+        val userId = observePrimaryUserId().firstOrNull() ?: return@withContext Either.Left(DisplayError.NoActiveUser)
         val issues = mutableListOf<String>()
         val pkg = try {
             context.contentResolver.openInputStream(uri)?.use { DisplayPackageCodec.read(it, issues) }
@@ -55,7 +56,7 @@ class DisplayMailManagerImpl @Inject constructor(
     }
 
     override suspend fun exportPackage(uri: Uri): Either<DisplayError, DisplaySummary> = withContext(Dispatchers.IO) {
-        val userId = getPrimaryUserId() ?: return@withContext Either.Left(DisplayError.NoActiveUser)
+        val userId = observePrimaryUserId().firstOrNull() ?: return@withContext Either.Left(DisplayError.NoActiveUser)
         val pkg = store.packageForExport(userId)
             ?: return@withContext Either.Left(DisplayError.InvalidPackage(listOf("Nothing imported to export")))
         try {

@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.map
 import me.proton.core.domain.entity.UserId
 import timber.log.Timber
 import javax.inject.Inject
+import arrow.core.right
 
 @Suppress("TooManyFunctions")
 class RustMessageRepositoryImpl @Inject constructor(

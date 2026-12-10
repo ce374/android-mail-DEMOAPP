@@ -33,7 +33,6 @@ import ch.protonmail.android.mailmessage.domain.model.Message
 import ch.protonmail.android.mailmessage.domain.model.MessageId
 import ch.protonmail.android.mailmessage.domain.model.Participant
 import ch.protonmail.android.mailsnooze.domain.model.NoSnooze
-import ch.protonmail.android.mailsnooze.domain.model.ConversationSnoozeStatus
 import me.proton.core.domain.entity.UserId
 import me.proton.core.user.domain.entity.AddressId
 import java.util.concurrent.ConcurrentHashMap
