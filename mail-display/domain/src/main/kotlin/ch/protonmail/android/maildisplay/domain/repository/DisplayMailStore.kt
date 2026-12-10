@@ -55,7 +55,7 @@ interface DisplayMailStore {
     fun attachmentBytes(userId: UserId, attachmentId: AttachmentId): DisplayAttachmentFile?
 
     /** Applies read=true; returns the ids that were demo messages. */
-    fun markRead(userId: UserId, messageIds: List<MessageId>): List<MessageId>
+    fun markRead(userId: UserId, messageIds: List<MessageId>, unread: Boolean): List<MessageId>
 
     /** Applies starred; returns the ids that were demo messages. */
     fun markStarred(userId: UserId, messageIds: List<MessageId>, starred: Boolean): List<MessageId>

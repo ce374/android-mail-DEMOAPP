@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,12 +20,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.protonmail.android.design.compose.component.ProtonMainSettingsItem
 import ch.protonmail.android.design.compose.component.ProtonSettingsTopBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import ch.protonmail.android.design.compose.theme.ProtonInvertedTheme
 import androidx.compose.material3.Text
 import ch.protonmail.android.maildisplay.presentation.R
 import ch.protonmail.android.maildisplay.presentation.viewmodel.DisplayViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DisplayScreen(
     modifier: Modifier = Modifier,

@@ -236,9 +236,9 @@ class InMemoryDisplayMailStore @Inject constructor() : DisplayMailStore {
 
     private fun touch(id: String) = overrides.getOrPut(id) { Overrides() }
 
-    override fun markRead(userId: UserId, messageIds: List<MessageId>): List<MessageId> {
+    override fun markRead(userId: UserId, messageIds: List<MessageId>, unread: Boolean): List<MessageId> {
         val known = entry(userId)?.byMessageId ?: return emptyList()
-        return messageIds.filter { known.containsKey(it.id) }.onEach { touch(it.id).unread = false }
+        return messageIds.filter { known.containsKey(it.id) }.onEach { touch(it.id).unread = unread }
     }
 
     override fun markStarred(userId: UserId, messageIds: List<MessageId>, starred: Boolean): List<MessageId> {

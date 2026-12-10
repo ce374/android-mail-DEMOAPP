@@ -174,11 +174,12 @@ class RustMessageRepositoryImpl @Inject constructor(
         return rustMessageDataSource.markRead(userId, rest.map { it.toLocalMessageId() })
     }
 
-    override suspend fun starMessages(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> =
+    override suspend fun starMessages(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> {
         displayStore.markStarred(userId, messageIds, true)
         val rest = messageIds.filter { displayStore.findMessage(userId, it) == null }
         if (rest.isEmpty()) return Unit.right()
         return rustMessageDataSource.starMessages(userId, rest.map { it.toLocalMessageId() })
+    }
 
     override suspend fun unStarMessages(userId: UserId, messageIds: List<MessageId>): Either<DataError, Unit> {
         displayStore.markStarred(userId, messageIds, false)

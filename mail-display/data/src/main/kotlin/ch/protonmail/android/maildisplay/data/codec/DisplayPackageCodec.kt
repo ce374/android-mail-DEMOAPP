@@ -132,8 +132,8 @@ object DisplayPackageCodec {
                 val isHtml = (bodyJson?.mimeType ?: "text/html").contains("html", ignoreCase = true)
                 val sender = e.sender ?: StringJson("Display <display@local>")
                 val senderP = DisplayParticipant(
-                    name = sender.parsedName.ifBlank { sender.parsedAddress },
-                    address = sender.parsedAddress
+                    name = sender.name.ifBlank { sender.address },
+                    address = sender.address
                 )
                 fun toP(x: StringJson) = DisplayParticipant(name = x.name.ifBlank { x.address }, address = x.address)
 
