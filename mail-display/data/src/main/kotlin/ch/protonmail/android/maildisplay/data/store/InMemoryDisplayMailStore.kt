@@ -21,9 +21,7 @@ import ch.protonmail.android.mailmessage.domain.model.ConversationMessages
 import ch.protonmail.android.mailconversation.domain.entity.ConversationWithMessages
 import ch.protonmail.android.maillabel.domain.model.CategoryLocation
 import ch.protonmail.android.maillabel.domain.model.ExclusiveLocation
-import ch.protonmail.android.maillabel.domain.model.Label
 import ch.protonmail.android.maillabel.domain.model.LabelId
-import ch.protonmail.android.maillabel.domain.model.LabelType
 import ch.protonmail.android.maildisplay.domain.model.DisplayAttachmentFile
 import ch.protonmail.android.maildisplay.domain.model.DisplayBodyContent
 import ch.protonmail.android.maildisplay.domain.model.DisplayPackage

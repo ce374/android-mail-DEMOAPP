@@ -52,7 +52,6 @@ import kotlinx.coroutines.flow.map
 import me.proton.core.domain.entity.UserId
 import timber.log.Timber
 import javax.inject.Inject
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow
 
 class RustConversationRepositoryImpl @Inject constructor(
@@ -146,6 +145,59 @@ class RustConversationRepositoryImpl @Inject constructor(
         )
 
         return Unit.right()
+    }
+
+    override suspend fun observeConversationWithMessages(
+        userId: UserId,
+        conversationId: ConversationId,
+        labelId: LabelId,
+        entryPoint: ConversationDetailEntryPoint,
+        showAllMessages: Boolean
+    ): Flow<Either<ConversationError, ConversationWithMessages>> = flow {
+        displayStore.findConversationWithMessages(userId, conversationId, labelId)?.let {
+            emit(Either.Right(it))
+            return@flow
+        }
+        rustConversationDataSource.observeConversationWithMessages(
+            userId,
+            conversationId.toLocalConversationId(),
+            labelId.toLocalLabelId(),
+            entryPoint,
+            showAllMessages
+        ).collect { either ->
+            emit(
+                either.map { pair ->
+                    ConversationWithMessages(
+                        pair.conversation.toConversation(),
+                        pair.messages.toConversationMessagesWithMessageToOpen().fold(
+                            ifLeft = { ConversationMessages(emptyList(), null) },
+                            ifRight = { it }
+                        )
+                    )
+                }
+            )
+        }
+    }
+
+    override suspend fun getConversationCursor(
+        anchorItemId: CursorId,
+        userId: UserId,
+        labelId: LabelId,
+        categoryLabelId: CategoryLabelId?
+    ): Either<ConversationCursorError, ConversationCursor> =
+        SingleItemConversationCursor(anchorItemId).right() as Either<ConversationCursorError, ConversationCursor>
+
+    override suspend fun move(
+        userId: UserId,
+        conversationIds: List<ConversationId>,
+        toLabelId: LabelId
+    ): Either<DataError, List<Conversation>> {
+        rustConversationDataSource.moveConversations(
+            userId,
+            conversationIds.map { it.toLocalConversationId() },
+            toLabelId.toLocalLabelId()
+        )
+        return emptyList<Conversation>().right()
     }
 
     // It will be implemented later on
