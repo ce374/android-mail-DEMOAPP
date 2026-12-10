@@ -17,7 +17,7 @@ import ch.protonmail.android.mailattachments.domain.model.MimeTypeCategory
 import ch.protonmail.android.mailcommon.domain.model.AvatarInformation
 import ch.protonmail.android.mailcommon.domain.model.ConversationId
 import ch.protonmail.android.mailconversation.domain.entity.Conversation
-import ch.protonmail.android.mailconversation.domain.entity.ConversationMessages
+import ch.protonmail.android.mailmessage.domain.model.ConversationMessages
 import ch.protonmail.android.mailconversation.domain.entity.ConversationWithMessages
 import ch.protonmail.android.maillabel.domain.model.CategoryLocation
 import ch.protonmail.android.maillabel.domain.model.ExclusiveLocation
@@ -180,7 +180,7 @@ class InMemoryDisplayMailStore @Inject constructor() : DisplayMailStore {
         attachments = group.flatMap { attachmentMetadata(it) },
         isStarred = group.any { effectiveStarred(it) },
         time = group.maxOf { it.timeEpochSeconds },
-        size = group.sumOf { it.bodyHtml.toByteArray().size + it.attachments.sumOf { a -> a.bytes.size } },
+        size = group.sumOf { it.bodyHtml.toByteArray().size.toLong() + it.attachments.sumOf { a -> a.bytes.size.toLong() } },
         customLabels = emptyList(),
         avatarInformation = avatar(group.first()),
         exclusiveLocation = emptyList(),

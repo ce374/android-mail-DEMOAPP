@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Proton Technologies AG
  *
  * ZIP codec for the Display mailbox package (see mail-display/docs/PACKAGE_FORMAT.md).
- * Reads and writes manifest.json + emails/*.json + attachments/ + inline/.
+ * Reads and writes manifest.json, the emails folder, attachments and inline folders.
  * kotlinx.serialization Json with lenient mode; fully local, no network.
  */
 
@@ -124,7 +124,7 @@ object DisplayPackageCodec {
         if (manifest.formatVersion != 1) issues.add("Unexpected formatVersion ${manifest.formatVersion}, expected 1 (continuing)")
 
         val emailFiles = files.filterKeys { it.startsWith("emails/") && it.endsWith(".json") }
-        if (emailFiles.isEmpty()) issues.add("No emails/*.json entries found")
+        if (emailFiles.isEmpty()) issues.add("No email JSON entries found under the emails folder")
         val emails = mutableListOf<DisplayEmailSpec>()
         for ((path, bytes) in emailFiles) {
             try {
