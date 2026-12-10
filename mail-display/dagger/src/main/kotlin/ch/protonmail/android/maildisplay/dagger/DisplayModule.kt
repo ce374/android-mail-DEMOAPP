@@ -3,15 +3,13 @@
  */
 package ch.protonmail.android.maildisplay.dagger
 
-import android.content.Context
 import ch.protonmail.android.maildisplay.domain.repository.DisplayMailManager
 import ch.protonmail.android.maildisplay.domain.repository.DisplayMailStore
 import ch.protonmail.android.maildisplay.data.manager.DisplayMailManagerImpl
 import ch.protonmail.android.maildisplay.data.store.InMemoryDisplayMailStore
 import dagger.Binds
 import dagger.Module
-import dagger.Provides
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
