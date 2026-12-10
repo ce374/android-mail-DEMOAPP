@@ -131,6 +131,7 @@ class RustConversationRepositoryImpl @Inject constructor(
             showAllMessages
         ).map { either ->
             either.flatMap { it.messages.toConversationMessagesWithMessageToOpen() }
+        } // close flow
         }
 
     override suspend fun observeConversationWithMessages(
