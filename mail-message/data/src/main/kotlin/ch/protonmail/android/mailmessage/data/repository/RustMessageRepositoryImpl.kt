@@ -194,7 +194,7 @@ class RustMessageRepositoryImpl @Inject constructor(
         selectedLabels: List<LabelId>,
         partiallySelectedLabels: List<LabelId>,
         shouldArchive: Boolean
-    ): Either<DataError, Unit> rustMessageDataSource.labelMessages(
+    ): Either<DataError, Unit> = rustMessageDataSource.labelMessages(
         userId,
         messageIds.map { it.toLocalMessageId() },
         selectedLabels.map { it.toLocalLabelId() },
